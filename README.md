@@ -1,48 +1,50 @@
 # pingboard
 
-> Minimalist team presence and status board with real-time updates via Server-Sent Events (SSE).
+[English](README.md) · [Українська](README.uk.md)
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
-[![SSE](https://img.shields.io/badge/SSE-Realtime-06B6D4?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python)](https://python.org)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker)](https://docker.com)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
-
-`#status-board` `#presence` `#team-collaboration` `#sse` `#fastapi` `#vanilla-js` `#remote-work`
+Real-time team presence board powered by **FastAPI**, **SQLite (SQLAlchemy async)**, and **Server-Sent Events (SSE)**.
 
 ---
 
 ## Features
 
-- **Real-Time Presence:** Live status updates across all team members powered by Server-Sent Events (SSE).
-- **Quick Status Switching:** Instant toggle between Available, Busy, Away, Meeting, and Offline.
-- **Custom Status & Avatars:** Emoji avatar picker and customizable status text.
-- **Zero-Dependency Frontend:** Lightweight, blazing fast modern CSS & Vanilla JS.
-- **Lightweight Backend:** Async SQLite with SQLAlchemy 2.0.
+- Live presence updates across connected clients via `GET /api/events` (SSE).
+- Member check-in, status updates (`available`, `busy`, `away`, `meeting`, `offline`), custom status messages, and board removal (`DELETE /api/members/{id}`).
+- Monochrome light theme by default with dark theme toggle and EN/UK localization persisted in `localStorage`.
+- Empty, loading, validation, and SSE reconnection states.
 
 ## Quick Start
-
-### With Docker
-
-```bash
-docker compose up --build
-```
-
-### Local Development
 
 ```bash
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-Open `http://localhost:8000` in your browser.
+Open `http://127.0.0.1:8000` in your browser.
 
-## API Reference
+### Docker
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/members` | Get all board members and current statuses |
-| `POST` | `/api/members` | Join the status board |
-| `PUT` | `/api/members/:id/status` | Update member status & status note |
-| `DELETE` | `/api/members/:id` | Leave or remove member from board |
-| `GET` | `/api/events` | SSE event stream for live synchronization |
+```bash
+docker build -t pingboard .
+docker run --rm -p 8000:8000 pingboard
+```
+
+## API Endpoints
+
+- `GET /health` — Health check
+- `GET /api/members` — List board members
+- `POST /api/members` — Add member (`name`, `avatar`)
+- `PUT /api/members/{id}/status` — Update member status & message
+- `DELETE /api/members/{id}` — Remove member from board
+- `GET /api/events` — SSE stream of board updates
+
+## Testing
+
+```bash
+pip install -r requirements.txt pytest httpx
+pytest -v tests/
+```
+
+## License
+
+[MIT](LICENSE)

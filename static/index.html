@@ -1,39 +1,79 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>pingboard</title>
+    <title>Pingboard — Team Presence</title>
     <link rel="stylesheet" href="/static/style.css">
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('pingboard_theme');
+                if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+                var l = localStorage.getItem('pingboard_lang');
+                if (l === 'uk' || l === 'en') document.documentElement.lang = l;
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
-    <header>
-        <h1>pingboard</h1>
-        <button id="joinBtn" class="btn-primary">join board</button>
+    <div class="splash hidden" id="splash" role="dialog" aria-label="Welcome">
+        <div class="splash-word" id="splashWord"></div>
+    </div>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="live-dot" id="sseDot" title="SSE connection"></span>
+            <h1>pingboard<span class="dot-accent">.</span></h1>
+            <span class="sse-label" id="sseStatus">Live</span>
+        </div>
+        <div class="top-actions">
+            <button type="button" id="langBtn" class="btn-ghost btn-sm" aria-label="Switch language">EN</button>
+            <button type="button" id="themeBtn" class="btn-ghost btn-sm" aria-label="Toggle theme">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            </button>
+            <button type="button" id="joinBtn" class="btn-primary">Join board</button>
+        </div>
     </header>
+
     <main>
+        <div id="errorBanner" class="error-banner hidden" role="alert">
+            <span id="errorText"></span>
+            <button type="button" id="retryBtn" class="btn-ghost btn-sm">Retry</button>
+        </div>
         <div id="board" class="board"></div>
     </main>
 
-    <div id="joinModal" class="modal hidden">
+    <div id="joinModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-box">
-            <h3>Join the board</h3>
-            <input type="text" id="nameInput" placeholder="your name" maxlength="50">
-            <div class="emoji-picker">
-                <span class="emoji-opt" data-emoji="\ud83d\ude00">\ud83d\ude00</span>
-                <span class="emoji-opt" data-emoji="\ud83d\ude0e">\ud83d\ude0e</span>
-                <span class="emoji-opt" data-emoji="\ud83e\uddd1\u200d\ud83d\udcbb">\ud83e\uddd1\u200d\ud83d\udcbb</span>
-                <span class="emoji-opt" data-emoji="\ud83d\ude80">\ud83d\ude80</span>
-                <span class="emoji-opt" data-emoji="\ud83c\udf1f">\ud83c\udf1f</span>
-                <span class="emoji-opt" data-emoji="\ud83d\udc7b">\ud83d\udc7b</span>
-                <span class="emoji-opt selected" data-emoji="\ud83d\udc64">\ud83d\udc64</span>
+            <h3 id="modalTitle">Join the board</h3>
+            <label class="field-label" for="nameInput" id="lblName">Display name</label>
+            <input type="text" id="nameInput" placeholder="e.g. Alex" maxlength="50" autocomplete="off">
+            <p id="formError" class="form-error hidden"></p>
+            <div class="icon-picker" id="iconPicker" role="radiogroup" aria-label="Select badge icon">
+                <button type="button" class="icon-opt selected" data-icon="user" aria-label="User">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+                </button>
+                <button type="button" class="icon-opt" data-icon="code" aria-label="Code">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+                </button>
+                <button type="button" class="icon-opt" data-icon="terminal" aria-label="Terminal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 17 6-5-6-5M12 19h8"/></svg>
+                </button>
+                <button type="button" class="icon-opt" data-icon="layers" aria-label="Design">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                </button>
+                <button type="button" class="icon-opt" data-icon="compass" aria-label="Product">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                </button>
             </div>
             <div class="modal-actions">
-                <button id="cancelJoin" class="btn-ghost">cancel</button>
-                <button id="confirmJoin" class="btn-primary">join</button>
+                <button type="button" id="cancelJoin" class="btn-ghost">Cancel</button>
+                <button type="button" id="confirmJoin" class="btn-primary">Join</button>
             </div>
         </div>
     </div>
+
     <script src="/static/app.js"></script>
 </body>
 </html>
