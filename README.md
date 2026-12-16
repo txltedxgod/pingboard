@@ -1,5 +1,7 @@
 # pingboard
 
+[English](README.md) · [Українська](README.uk.md)
+
 > Minimalist team presence and status board with real-time updates via Server-Sent Events (SSE).
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
