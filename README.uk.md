@@ -2,46 +2,69 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/pingboard/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/pingboard/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 Дошка присутності команди в реальному часі на **FastAPI**, **SQLite (асинхронний SQLAlchemy)** та **Server-Sent Events (SSE)**.
+
+## Ключові особливості
+
+- **Чітка структура на Python** — основні компоненти зосереджені в `Dockerfile`.
+- **Автоматична перевірка** — локальні тести та GitHub Actions CI.
+- **HTTP API** — надає `7` маршрутів, зокрема `GET /health`.
 
 ---
 
-## Можливості
+## Архітектура
 
-- Миттєве оновлення статусів у всіх підключених клієнтів через `GET /api/events` (SSE).
-- Додавання учасника, зміна статусу (`available`, `busy`, `away`, `meeting`, `offline`), текстове повідомлення та вихід із дошки (`DELETE /api/members/{id}`).
-- Світла монохромна тема за замовчуванням із перемикачем темної теми та локалізацією EN/UK у `localStorage`.
-- Повноцінні стани завантаження, порожньої дошки, помилок валідації та перепідключення SSE.
+```mermaid
+flowchart LR
+    CLI[Клієнт / HTTP] --> API[FastAPI / Точка входу]
+    API --> SVC[Основна логіка та сховище]
+```
+
+## Структура проєкту
+
+```text
+Dockerfile
+docker-compose.yml
+events.py
+main.py
+models.py
+pyproject.toml
+requirements-dev.txt
+requirements.txt
+static/ (app.js, index.html, style.css)
+tests/ (test_pingboard.py)
+```
 
 ## Швидкий старт
 
 ```bash
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Відкрийте `http://127.0.0.1:8000` у браузері.
-
-### Docker
+### Docker Compose
 
 ```bash
-docker build -t pingboard .
-docker run --rm -p 8000:8000 pingboard
+docker compose up --build
 ```
 
 ## Ендпоїнти API
 
-- `GET /health` — Перевірка стану сервісу
-- `GET /api/members` — Список учасників дошки
-- `POST /api/members` — Додати учасника (`name`, `avatar`)
-- `PUT /api/members/{id}/status` — Оновити статус та повідомлення
-- `DELETE /api/members/{id}` — Видалити учасника з дошки
-- `GET /api/events` — SSE-потік оновлень дошки
+- `GET /health`
+- `GET /`
+- `POST /api/members`
+- `GET /api/members`
+- `PUT /api/members/{member_id}/status`
+- `DELETE /api/members/{member_id}`
+- `GET /api/events`
 
 ## Тестування
 
 ```bash
-pip install -r requirements.txt pytest httpx
+ruff check .
 pytest -v tests/
 ```
 

@@ -2,46 +2,69 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/pingboard/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/pingboard/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 Real-time team presence board powered by **FastAPI**, **SQLite (SQLAlchemy async)**, and **Server-Sent Events (SSE)**.
+
+## Highlights
+
+- **Focused Python codebase** — structured around `Dockerfile`.
+- **Automated verification** — includes local checks and GitHub Actions CI.
+- **HTTP API** — exposes `7` documented route(s) including `GET /health`.
 
 ---
 
-## Features
+## Architecture
 
-- Live presence updates across connected clients via `GET /api/events` (SSE).
-- Member check-in, status updates (`available`, `busy`, `away`, `meeting`, `offline`), custom status messages, and board removal (`DELETE /api/members/{id}`).
-- Monochrome light theme by default with dark theme toggle and EN/UK localization persisted in `localStorage`.
-- Empty, loading, validation, and SSE reconnection states.
+```mermaid
+flowchart LR
+    CLI[Client / HTTP] --> API[FastAPI / App Entrypoint]
+    API --> SVC[Core Logic & Storage]
+```
 
-## Quick Start
+## Project layout
+
+```text
+Dockerfile
+docker-compose.yml
+events.py
+main.py
+models.py
+pyproject.toml
+requirements-dev.txt
+requirements.txt
+static/ (app.js, index.html, style.css)
+tests/ (test_pingboard.py)
+```
+
+## Quick start
 
 ```bash
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Open `http://127.0.0.1:8000` in your browser.
-
-### Docker
+### Docker Compose
 
 ```bash
-docker build -t pingboard .
-docker run --rm -p 8000:8000 pingboard
+docker compose up --build
 ```
 
-## API Endpoints
+## API endpoints
 
-- `GET /health` — Health check
-- `GET /api/members` — List board members
-- `POST /api/members` — Add member (`name`, `avatar`)
-- `PUT /api/members/{id}/status` — Update member status & message
-- `DELETE /api/members/{id}` — Remove member from board
-- `GET /api/events` — SSE stream of board updates
+- `GET /health`
+- `GET /`
+- `POST /api/members`
+- `GET /api/members`
+- `PUT /api/members/{member_id}/status`
+- `DELETE /api/members/{member_id}`
+- `GET /api/events`
 
 ## Testing
 
 ```bash
-pip install -r requirements.txt pytest httpx
+ruff check .
 pytest -v tests/
 ```
 
